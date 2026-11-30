@@ -182,10 +182,39 @@ add_filter('body_class', 'custom_body_classes');
 
 
 // CSS
+// function load_css()
+// {
+//   wp_enqueue_style('main', get_template_directory_uri() . '/src/css/main.css');
+//   wp_enqueue_style('temp', get_template_directory_uri() . '/src/css/temp.css');
+// }
+// add_action('wp_enqueue_scripts', 'load_css');
+
+/**
+ * Theme CSS
+ *
+ * Versioning with filemtime: ?ver= is the time the file was last changed.
+ * nginx serves CSS with a 1-year "immutable" cache, so a fixed version
+ * (e.g. the WordPress version, 7.1.5) leaves returning visitors on the old file.
+ * With filemtime the URL changes only when the file changes, so every deploy
+ * reaches everyone immediately and unchanged files stay cached for a year.
+ */
 function load_css()
 {
-  wp_enqueue_style('main', get_template_directory_uri() . '/src/css/main.css');
-  wp_enqueue_style('temp', get_template_directory_uri() . '/src/css/temp.css');
+  $files = array(
+    'main' => '/src/css/main.css',
+    'temp' => '/src/css/temp.css',
+  );
+
+  foreach ($files as $handle => $path) {
+    $file = get_template_directory() . $path;
+
+    wp_enqueue_style(
+      $handle,
+      get_template_directory_uri() . $path,
+      array(),
+      file_exists($file) ? filemtime($file) : null // fallback if the file is missing
+    );
+  }
 }
 add_action('wp_enqueue_scripts', 'load_css');
 
