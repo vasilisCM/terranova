@@ -37,8 +37,11 @@
         </div>
     </section>
 
+    <?php include 'components/faq.php'; ?>
+
+
     <!-- Custom Cursor  -->
-    <?php // include 'components/custom-cursor.php'; 
+    <?php // include 'components/custom-cursor.php';
     ?>
 
 </main>

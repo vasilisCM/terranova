@@ -102,11 +102,24 @@ function global() {
     });
   });
 
-  // Accordion (re-inited on every transition so it works on pages without a bundle)
-  const accordion = new Accordion({ scrollToItem: lenis });
-  if (document.querySelector(".accordion")) {
-    accordion.init();
+  // Accordions (re-inited on every transition so they work on pages without a bundle).
+  // One instance per .accordion, since a page can have several (e.g. its own + the FAQ section).
+  let accordions = [];
+
+  function initAccordions() {
+    document.querySelectorAll(".accordion").forEach((element) => {
+      const accordion = new Accordion({ element, scrollToItem: lenis });
+      accordion.init();
+      accordions.push(accordion);
+    });
   }
+
+  function destroyAccordions() {
+    accordions.forEach((accordion) => accordion.destroy());
+    accordions = [];
+  }
+
+  initAccordions();
 
   // Draggable carousels (re-inited on every transition so they work on pages without a bundle)
   const CAROUSEL_CONFIG = [
@@ -479,10 +492,8 @@ function global() {
     // Reinitialize draggable carousels when the new page has any (e.g. pages without a dedicated bundle)
     initCarousels();
 
-    // Reinitialize Accordion when the new page has one (e.g. pages without a dedicated bundle)
-    if (document.querySelector(".accordion")) {
-      accordion.init();
-    }
+    // Reinitialize accordions when the new page has any (e.g. pages without a dedicated bundle)
+    initAccordions();
 
     // Initialize global features after page is fully loaded
     // This ensures DOM is ready and page-specific JS has loaded
@@ -556,8 +567,8 @@ function global() {
     // Clean up global features before leaving
     destroyGlobalFeatures();
 
-    // Clean up Accordion so it can be re-inited on the next page
-    accordion.destroy();
+    // Clean up accordions so they can be re-inited on the next page
+    destroyAccordions();
 
     // Clean up draggable carousels
     destroyCarousels();

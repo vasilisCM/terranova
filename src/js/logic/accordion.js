@@ -1,5 +1,6 @@
 class Accordion {
   constructor({
+    element = null,
     accordionSelector = ".accordion",
     itemSelector = ".accordion__item",
     buttonSelector = ".accordion__button",
@@ -13,6 +14,7 @@ class Accordion {
     scrollToItem = false,
     scrollOffset = -60,
   } = {}) {
+    this.element = element;
     this.accordionSelector = accordionSelector;
     this.itemSelector = itemSelector;
     this.buttonSelector = buttonSelector;
@@ -33,12 +35,15 @@ class Accordion {
   init() {
     console.log("Accordion.init() called");
 
-    this.accordionElement = document.querySelector(this.accordionSelector);
+    this.accordionElement =
+      this.element || document.querySelector(this.accordionSelector);
 
-    if (this.isFirstItemOpen) {
+    if (!this.accordionElement) return;
+
+    const firstItem = this.accordionElement.querySelector(this.itemSelector);
+
+    if (this.isFirstItemOpen && firstItem) {
       // Initialize the first accordion item as active
-      const firstItem = this.accordionElement.querySelector(this.itemSelector);
-
       const firstButton = firstItem.querySelector(this.buttonSelector);
       const firstContent = firstItem.querySelector(this.contentSelector);
       const firstIcon = firstItem.querySelector(this.iconSelector);
@@ -134,35 +139,31 @@ class Accordion {
   destroy() {
     if (!this.accordionElement || !this.handleAccordionClick) return;
 
+    const root = this.accordionElement;
+
     // Remove the event listener
-    this.accordionElement.removeEventListener(
-      "click",
-      this.handleAccordionClick,
-    );
+    root.removeEventListener("click", this.handleAccordionClick);
 
     // Clear references
     this.accordionElement = null;
     this.handleAccordionClick = null;
 
-    // Remove items active class
-    const items = document.querySelectorAll(this.itemSelector);
-    items.forEach((item) => {
+    // Reset this accordion only (the page can have more than one)
+    root.querySelectorAll(this.itemSelector).forEach((item) => {
       item.classList.remove(this.itemActiveClass);
     });
 
-    // Remove buttons active class
-    const buttons = document.querySelectorAll(this.buttonSelector);
-    buttons.forEach((button) =>
+    root.querySelectorAll(this.buttonSelector).forEach((button) =>
       button.classList.remove(this.buttonActiveClass),
     );
 
-    // Reset Content height
-    const contents = document.querySelectorAll(this.contentSelector);
-    contents.forEach((content) => (content.style.maxHeight = 0));
+    root
+      .querySelectorAll(this.contentSelector)
+      .forEach((content) => (content.style.maxHeight = 0));
 
-    // Reset Icon Text
-    const icons = document.querySelectorAll(this.iconSelector);
-    icons.forEach((icon) => (icon.textContent = "+"));
+    root
+      .querySelectorAll(this.iconSelector)
+      .forEach((icon) => (icon.textContent = "+"));
   }
 }
 

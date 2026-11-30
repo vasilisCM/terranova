@@ -10,6 +10,8 @@
       </div>
     </div>
   </section>
+
+  <?php include 'components/faq.php'; ?>
 </main>
 
 <?php get_footer(); ?>
