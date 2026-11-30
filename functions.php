@@ -189,6 +189,16 @@ function load_css()
 }
 add_action('wp_enqueue_scripts', 'load_css');
 
+// Preload the main font. The URL must match the @font-face src exactly,
+// otherwise the browser downloads the file twice.
+add_action('wp_head', function () {
+  $font = get_template_directory_uri() . '/assets/fonts/Inter_Tight/InterTight-VariableFont_wght.woff2';
+  printf(
+    '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n",
+    esc_url($font)
+  );
+}, 1);
+
 
 // Javascript
 function load_js_libraries()
