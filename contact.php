@@ -4,6 +4,39 @@
 <?php
 // Get all distributors data
 $distributors = get_field('distributors', 'option');
+
+// Strip invisible/odd characters (nbsp, zero-width space, BOM, etc.) that
+// break alphabetical sorting even though they're invisible in the admin.
+function tn_clean_country_name($name)
+{
+  $name = wp_strip_all_tags((string) $name);
+  $name = preg_replace('/[\x{00A0}\x{200B}\x{200C}\x{200D}\x{FEFF}]/u', '', $name);
+  return trim($name);
+}
+
+// Sort distributors alphabetically by country name, but keep
+// "Terranova International" pinned first as the default/preselected option.
+if ($distributors) {
+  $default_distributor = null;
+  $other_distributors = [];
+
+  foreach ($distributors as $distributor) {
+    $country_name = tn_clean_country_name($distributor['country'] ?? '');
+    if ($default_distributor === null && stripos($country_name, 'Terranova International') !== false) {
+      $default_distributor = $distributor;
+    } else {
+      $other_distributors[] = $distributor;
+    }
+  }
+
+  usort($other_distributors, function ($a, $b) {
+    $name_a = tn_clean_country_name($a['country'] ?? '');
+    $name_b = tn_clean_country_name($b['country'] ?? '');
+    return strcasecmp($name_a, $name_b);
+  });
+
+  $distributors = $default_distributor ? array_merge([$default_distributor], $other_distributors) : $other_distributors;
+}
 ?>
 
 <main
@@ -41,7 +74,7 @@ $distributors = get_field('distributors', 'option');
                     <?php if ($distributors): ?>
                       <?php foreach ($distributors as $distributor): ?>
                         <?php
-                        $country_name = $distributor['country'];
+                        $country_name = tn_clean_country_name($distributor['country'] ?? '');
                         if ($country_name) {
                           $value = strtolower($country_name);
                           $value = str_replace(' ', '', $value);
@@ -63,7 +96,7 @@ $distributors = get_field('distributors', 'option');
               <?php $counter = 0; ?>
               <?php foreach ($distributors as $distributor): ?>
                 <?php
-                $country_name = $distributor['country'];
+                $country_name = tn_clean_country_name($distributor['country'] ?? '');
                 if ($country_name) {
                   $value = strtolower($country_name);
                   $value = str_replace(' ', '', $value);
@@ -93,9 +126,9 @@ $distributors = get_field('distributors', 'option');
                     <br />
                     <span class="contact-info-box__item">Email:
                       <?php if (!empty($distributor['email'])): ?>
-                      <a href="<?php echo 'mailto:' . esc_attr($distributor['email']) ?>" class="contact-info-box__link">
-                        <?php echo esc_html($distributor['email']) ?>
-                      </a>
+                        <a href="<?php echo 'mailto:' . esc_attr($distributor['email']) ?>" class="contact-info-box__link">
+                          <?php echo esc_html($distributor['email']) ?>
+                        </a>
                       <?php endif; ?>
                       <br />
                       <?php if ($distributor['website']): ?>
