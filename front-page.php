@@ -43,19 +43,48 @@
           $video_poster = (false !== strpos((string) $video, '/2026/10/home-v2.webm') && file_exists(WP_CONTENT_DIR . '/uploads/2026/10/home-v2-poster.webp'))
             ? content_url('/uploads/2026/10/home-v2-poster.webp') : '';
           ?>
-          <video
-            class="circular-shape__video"
-            autoplay
-            loop
-            muted
-            playsinline
-            webkit-playsinline
-            preload="none"
-            <?php if ($video_poster) : ?>poster="<?php echo esc_url($video_poster); ?>"<?php endif; ?>
-            <?php if ($video) : ?>data-src-webm="<?php echo esc_url($video); ?>"<?php endif; ?>
-            <?php if ($video_fallback) : ?>data-src-mp4="<?php echo esc_url($video_fallback); ?>"<?php endif; ?>
-            onplay="if(!this.dataset.njcSrc){var v=this,f=function(){if(v.dataset.njcSrc)return;v.dataset.njcSrc='1';v.preload='auto';[['srcWebm','video/webm; codecs=&quot;vp9&quot;'],['srcMp4','video/mp4']].forEach(function(p){var u=v.dataset[p[0]];if(u){var s=document.createElement('source');s.src=u;s.type=p[1];v.appendChild(s);}});};if(document.readyState==='complete'){f();}else{window.addEventListener('load',f);}}"></video>
-          <script>(function(v){if(!v||typeof v.onplay!=='function')return;var go=function(){setTimeout(function(){v.onplay();},0);};if(document.readyState==='complete'){go();}else{window.addEventListener('load',go);}})(document.currentScript&&document.currentScript.previousElementSibling);</script>
+          <?php if ($video || $video_fallback) : ?>
+            <?php
+            // Poster: the first frame of the video. Shown until playback starts, and permanently
+            // when iOS blocks autoplay (e.g. Low Power Mode), so the circle is never empty.
+            $video_poster = content_url('/uploads/2026/10/home-v2-poster.webp');
+            ?>
+            <video
+              class="circular-shape__video"
+              autoplay
+              loop
+              muted
+              playsinline
+              webkit-playsinline
+              preload="metadata"
+              poster="<?php echo esc_url($video_poster); ?>">
+
+              <?php // H.264 MP4 first: plays everywhere. iOS may pick VP9 WebM but fail to render it without falling back. 
+              ?>
+              <?php if ($video_fallback) : ?>
+                <source src="<?php echo esc_url($video_fallback); ?>" type="video/mp4">
+              <?php endif; ?>
+
+              <?php if ($video) : ?>
+                <source src="<?php echo esc_url($video); ?>" type="video/webm">
+              <?php endif; ?>
+            </video>
+          <?php endif; ?>
+          <script>
+            (function(v) {
+              if (!v || typeof v.onplay !== 'function') return;
+              var go = function() {
+                setTimeout(function() {
+                  v.onplay();
+                }, 0);
+              };
+              if (document.readyState === 'complete') {
+                go();
+              } else {
+                window.addEventListener('load', go);
+              }
+            })(document.currentScript && document.currentScript.previousElementSibling);
+          </script>
         <?php endif; ?>
 
         <!-- <iframe
